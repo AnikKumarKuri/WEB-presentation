@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Web Engineering Presentation</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --lav-bg: #efeaff;
+      --lav-bg-2: #f6f0ff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #6b7280;
+      --border: #e8e6f7;
+
+      --primary: #6a5cff;
+      --primary-2: #9c87ff;
+      --accent: #ff8ab3;
+      --accent-2:#71d6ff;
+    }
+
+    body{
+      background: radial-gradient(1100px circle at top, var(--lav-bg), #e9f2ff);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .app{
+      display:grid;
+      grid-template-columns: 270px 1fr;
+      min-height:100vh;
+    }
+    @media (max-width: 992px){
+      .app{ grid-template-columns: 1fr; }
+      aside{ position:sticky; top:0; z-index:999; height:auto; }
+      .progress-wrap{ left:0 !important; }
+    }
+
+    aside{
+      background: linear-gradient(180deg, #f7f2ff, #f2f4ff);
+      border-right:1px solid var(--border);
+      padding:14px 12px;
+      position:sticky; top:0;
+      height:100vh;
+      overflow:auto;
+    }
+    .brand{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:12px;
+      margin-bottom:12px;
+      display:flex; gap:10px; align-items:center;
+      box-shadow:0 6px 18px rgba(40,30,80,0.06);
+    }
+    .brand-logo{
+      width:42px;height:42px;border-radius:12px;
+      background: conic-gradient(from 140deg, var(--primary), var(--accent-2), var(--accent), var(--primary));
+      box-shadow:0 6px 18px rgba(106,92,255,.3);
+    }
+    .brand h5{ margin:0; font-weight:800; }
+    .brand small{ color:var(--muted); }
+
+    .searchbox{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:8px 10px;
+      display:flex; gap:8px; align-items:center;
+      margin-bottom:10px;
+    }
+    .searchbox input{
+      border:none; outline:none; width:100%;
+      font-size:14px; background:transparent;
+    }
+
+    .nav-pills .nav-link{
+      color:#1f2937;
+      border-radius:12px;
+      padding:8px 10px;
+      font-size:14px;
+    }
+    .nav-pills .nav-link:hover{ background:#ede9ff; }
+    .nav-pills .nav-link.active{
+      background: linear-gradient(90deg, #efe9ff, #ecfeff);
+      color:#111827;
+      font-weight:800;
+      border:1px solid #d8d2ff;
+    }
+
+    main{
+      padding:18px;
+      max-width:1100px;
+      margin:0 auto;
+      width:100%;
+    }
+
+    .glass-card{
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:0 18px 45px rgba(31, 41, 55, 0.08);
+      padding:20px 22px;
+      margin-bottom:14px;
+    }
+
+    .section-title{
+      display:flex; align-items:center; gap:10px;
+      margin-bottom:8px;
+    }
+    .dot{
+      width:12px;height:12px;border-radius:50%;
+      background:var(--primary);
+      box-shadow:0 0 0 5px rgba(106,92,255,0.14);
+    }
+    h2{ font-weight:800; font-size:1.7rem; margin:0; }
+    p,li{ font-size:16px; line-height:1.7; }
+    .muted{ color:var(--muted); }
+
+    .profile-card{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:16px;
+      text-align:center;
+      height:100%;
+      transition:.15s ease;
+    }
+    .profile-card:hover{
+      transform: translateY(-2px);
+      box-shadow:0 12px 24px rgba(40,30,80,0.08);
+    }
+
+    .avatar{
+      width:120px; height:120px;
+      border-radius:50%;
+      border:4px solid #e2deff;
+      background:#f3f4ff;
+      display:grid; place-items:center;
+      font-weight:800; font-size:34px; color:#4b3ccf;
+      margin: 0 auto 10px;
+      overflow:hidden;
+    }
+    .avatar img{
+      width:100%; height:100%; object-fit:cover; display:block;
+    }
+
+    .pill{
+      display:inline-block;
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      color:#3b2fbf;
+      background:#efe9ff;
+      border:1px solid #e2dcff;
+      margin-right:6px;
+      margin-bottom:6px;
+    }
+
+    .progress-wrap{
+      position:fixed; top:56px; left:270px; right:0;
+      height:5px; z-index:999;
+      background:rgba(255,255,255,0.6);
+      border-bottom:1px solid var(--border);
+    }
+    .progress-bar{
+      background:linear-gradient(90deg, var(--primary), var(--accent-2), var(--accent));
+      transition: width .12s linear;
+    }
+
+    code{
+      background:#111827; color:#e5e7eb;
+      padding:2px 6px; border-radius:6px; font-size:.95em;
+    }
+  </style>
+</head>
+
+<body data-bs-spy="scroll" data-bs-target="#sideNav" data-bs-smooth-scroll="true" tabindex="0">
+
+<nav class="navbar navbar-light bg-white border-bottom sticky-top">
+  <div class="container-fluid px-3">
+    <span class="navbar-brand fw-bold">Web Engineering Presentation</span>
+    <span class="badge rounded-pill text-bg-light border">Static Website</span>
+  </div>
+</nav>
+
+<div class="progress-wrap">
+  <div id="bar" class="progress-bar" style="width:0%"></div>
+</div>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="brand">
+      <div class="brand-logo"></div>
+      <div>
+        <h5>Web Engineering</h5>
+        <small>Presentation Site</small>
+      </div>
+    </div>
+
+    <div class="searchbox">
+      🔎 <input id="search" placeholder="Search topics..."/>
+    </div>
+
+    <ul id="sideNav" class="nav nav-pills flex-column gap-1">
+      <li class="nav-item"><a class="nav-link" href="#home">Home / Dashboard</a></li>
+      <li class="nav-item"><a class="nav-link" href="#teacher">Course Teacher</a></li>
+      <li class="nav-item"><a class="nav-link" href="#attr">Attributes of Web Applications</a></li>
+      <li class="nav-item"><a class="nav-link" href="#cat">Categories of Web Applications</a></li>
+      <li class="nav-item"><a class="nav-link" href="#quality">Quality Attributes</a></li>
+      <li class="nav-item"><a class="nav-link" href="#cs">Client-side vs Server-side</a></li>
+      <li class="nav-item"><a class="nav-link" href="#req">Requirement Engineering</a></li>
+      <li class="nav-item"><a class="nav-link" href="#req-table">FR vs NFR Table</a></li>
+      <li class="nav-item"><a class="nav-link" href="#vv">Verification & Validation</a></li>
+      <li class="nav-item"><a class="nav-link" href="#stateless">HTTP is Stateless</a></li>
+      <li class="nav-item"><a class="nav-link" href="#methods">HTTP Methods</a></li>
+      <li class="nav-item"><a class="nav-link" href="#status">HTTP Status Codes</a></li>
+      <li class="nav-item"><a class="nav-link" href="#security">Web Security</a></li>
+      <li class="nav-item"><a class="nav-link" href="#extra">Extra Web Engineering Topics</a></li>
+      <li class="nav-item"><a class="nav-link" href="#qa">Conclusion / Q&A</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- HOME -->
+    <section id="home" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span><h2>Home / Dashboard</h2></div>
+      <p class="muted">Team presentation using a website instead of PPT slides.</p>
+
+      <h5 class="fw-bold mt-3 mb-2">Team Members</h5>
+      <div class="row g-3">
+
+        <div class="col-12 col-md-6 col-lg-3">
+          <div class="profile-card">
+            <div class="avatar" data-name="Anik Kumar Kuri" data-img="photo_2025-11-25_17-14-21.jpg"></div>
+            <div class="pill">Member 1</div>
+            <h6 class="fw-bold mb-0">Anik Kumar Kuri</h6>
+            <small class="muted">ID: 1077</small>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+          <div class="profile-card">
+            <div class="avatar" data-name="Sojib" data-img="3a2ba326-9e9a-4bd2-b707-9a9e7cce2e5f.jpg"></div>
+            <div class="pill">Member 2</div>
+            <h6 class="fw-bold mb-0">Sojib</h6>
+            <small class="muted">ID: 1032</small>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+          <div class="profile-card">
+            <div class="avatar" data-name="Md. Nayeem Hasan Habib" data-img="photo_2025-10-18_22-24-54.jpg"></div>
+            <div class="pill">Member 3</div>
+            <h6 class="fw-bold mb-0">Md. Nayeem Hasan Habib</h6>
+            <small class="muted">ID: 1018</small>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+          <div class="profile-card">
+            <div class="avatar" data-name="Md. Najiful Islam" data-img="dc536ffa-e3fc-49a8-b7a0-90cbb1011814.jpg"></div>
+            <div class="pill">Member 4</div>
+            <h6 class="fw-bold mb-0">Md. Najiful Islam</h6>
+            <small class="muted">ID: 1045</small>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TEACHER -->
+    <section id="teacher" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span><h2>Course Teacher</h2></div>
+      <p class="muted">We respectfully acknowledge our instructor.</p>
+
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-5">
+          <div class="profile-card">
+            <div class="avatar" data-name="Mr. Md. Mezbaul Islam Zion" data-img="65642391.jpg"></div>
+            <div class="pill">Lecturer</div>
+            <h5 class="fw-bold mb-1">Mr. Md. Mezbaul Islam Zion</h5>
+            <p class="muted mb-2">Designation: Lecturer</p>
+            <p class="mb-0">
+              Thank you for your guidance, support, and valuable feedback throughout this course.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Attributes -->
+    <section id="attr" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span><h2>Attributes of Web Applications</h2></div>
+      <p>
+        Web applications are software systems delivered over the web. Users access them using browsers,
+        and the application logic mainly runs on servers.
+      </p>
+      <ul>
+        <li><b>Network-based:</b> Requests/responses happen over HTTP/HTTPS, so bandwidth and latency matter.</li>
+        <li><b>Client–Server architecture:</b> UI runs on client; processing runs on backend.</li>
+        <li><b>Content + Services:</b> Pages + features like login, search, forms, payments.</li>
+        <li><b>Concurrency:</b> Many users can use at once → need sessions, load balancing.</li>
+        <li><b>Continuous evolution:</b> Updated frequently, often without reinstalling anything.</li>
+        <li><b>Security exposure:</b> Public access means higher attack surface.</li>
+        <li><b>Heterogeneous environment:</b> Must work on different browsers/devices.</li>
+      </ul>
+    </section>
+
+    <!-- Categories -->
+    <section id="cat" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span><h2>Categories of Web Applications</h2></div>
+      <p>Different types of web apps based on content and interaction level:</p>
+      <ul>
+        <li><b>Static Web Apps:</b> Fixed HTML/CSS pages. Little/no backend. Example: personal portfolio.</li>
+        <li><b>Dynamic Web Apps:</b> Content generated from database or API. Example: blogs/news.</li>
+        <li><b>Single Page Applications (SPA):</b> One HTML shell; JS renders views without reloading page.</li>
+        <li><b>Progressive Web Apps (PWA):</b> SPAs enhanced with offline caching + installability.</li>
+        <li><b>E-commerce Apps:</b> Product listings, cart, checkout, payment gateway integration.</li>
+        <li><b>Social / Community Apps:</b> User profiles, feeds, comments, messaging.</li>
+        <li><b>Web Portals:</b> Entry point to multiple services (university portal).</li>
+        <li><b>Web Services / APIs:</b> Provide data/services to clients (REST/GraphQL).</li>
+      </ul>
+    </section>
+
+    <!-- Quality -->
+    <section id="quality" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span><h2>Quality Attributes</h2></div>
+      <p>Key non-functional qualities users expect from web systems:</p>
+      <ul>
+        <li><b>Usability:</b> Easy navigation, clear layout, minimal steps to complete tasks.</li>
+        <li><b>Performance:</b> Fast load times, optimized assets, efficient backend queries.</li>
+        <li><b>Reliability:</b> Correct responses and stable behavior under normal use.</li>
+        <li><b>Availability:</b> Always reachable, minimal downtime (uptime).</li>
+        <li><b>Scalability:</b> Ability to handle user/traffic growth smoothly.</li>
+        <li><b>Security:</b> Protection against unauthorized access and data leaks.</li>
+        <li><b>Maintainability:</b> Easy to fix bugs and add features later.</li>
+        <li><b>Portability:</b> Works across devices and browsers consistently.</li>
+      </ul>
+    </section>
+
+    <!-- Client vs Server -->
+    <section id="cs" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span><h2>Client-Side vs Server-Side Programming</h2></div>
+
+      <p><b>Client-Side (Frontend):</b> Code that runs in the browser.</p>
+      <ul>
+        <li>Responsible for UI rendering, layout, animations, form validation.</li>
+        <li>Uses DOM to update page content without reloading.</li>
+        <li>Tech: HTML, CSS, JS, React/Vue.</li>
+        <li><b>Pros:</b> Instant user feedback, smooth experience.</li>
+        <li><b>Cons:</b> Less secure, depends on browser/device.</li>
+      </ul>
+
+      <p class="mt-3"><b>Server-Side (Backend):</b> Code that runs on the server.</p>
+      <ul>
+        <li>Handles business logic, authentication, authorization, database operations.</li>
+        <li>Generates content or provides APIs for frontend.</li>
+        <li>Tech: Node.js, PHP, Python, Java.</li>
+        <li><b>Pros:</b> Secure processing, working with DB safely.</li>
+        <li><b>Cons:</b> slower per request vs client-side interactions.</li>
+      </ul>
+    </section>
+
+    <!-- Requirement Engineering -->
+    <section id="req" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span><h2>Requirement Engineering</h2></div>
+      <p>
+        Requirement Engineering (RE) is the process of collecting, analyzing, documenting,
+        and validating what a web system should do.
+      </p>
+      <ul>
+        <li><b>Functional Requirements (FR):</b> What features/services the system provides.</li>
+        <li><b>Non-Functional Requirements (NFR):</b> Quality constraints: speed, security, usability etc.</li>
+      </ul>
+    </section>
+
+    <!-- FR vs NFR Table -->
+    <section id="req-table" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span>
+        <h2>Difference: Functional vs Non-Functional Requirements</h2>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Functional Requirements (FR)</th>
+              <th>Non-Functional Requirements (NFR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Describe <b>what the system must do</b>.</td>
+              <td>Describe <b>how well the system must work</b>.</td>
+            </tr>
+            <tr>
+              <td>Focus on features and services.</td>
+              <td>Focus on quality attributes and constraints.</td>
+            </tr>
+            <tr>
+              <td>Directly visible to users.</td>
+              <td>Often invisible but affects user experience.</td>
+            </tr>
+            <tr>
+              <td>Example: “User can log in.”</td>
+              <td>Example: “Login must respond within 2 seconds.”</td>
+            </tr>
+            <tr>
+              <td>Tested using feature/behavior tests.</td>
+              <td>Tested using performance/security/usability tests.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- V&V -->
+    <section id="vv" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span><h2>Verification & Validation</h2></div>
+      <ul>
+        <li><b>Verification:</b> “Are we building the product right?”  
+          Checks correctness vs spec (reviews, unit tests).</li>
+        <li><b>Validation:</b> “Are we building the right product?”  
+          Checks usefulness for real users (acceptance/user tests).</li>
+      </ul>
+    </section>
+
+    <!-- Stateless -->
+    <section id="stateless" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span><h2>HTTP is Stateless</h2></div>
+      <p>
+        HTTP is stateless, meaning the server does not automatically remember previous requests.
+        Every request is independent.
+      </p>
+      <ul>
+        <li>Client must send all needed info each time (headers, tokens, cookies).</li>
+        <li>Improves scalability because server doesn’t store client history.</li>
+        <li>State is maintained using cookies, sessions, or JWT.</li>
+      </ul>
+    </section>
+
+    <!-- Methods -->
+    <section id="methods" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span><h2>HTTP Methods</h2></div>
+      <ul>
+        <li><code>GET</code> — Read/retrieve data, safe & idempotent.</li>
+        <li><code>POST</code> — Create new resource, sends data to server.</li>
+        <li><code>PUT</code> — Replace an existing resource fully.</li>
+        <li><code>PATCH</code> — Update part of a resource.</li>
+        <li><code>DELETE</code> — Remove a resource.</li>
+        <li><code>OPTIONS</code> — Shows supported methods (used in CORS).</li>
+      </ul>
+    </section>
+
+    <!-- Status -->
+    <section id="status" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span><h2>HTTP Status Codes</h2></div>
+      <ul>
+        <li><b>1xx:</b> Informational (processing request).</li>
+        <li><b>2xx:</b> Success (200 OK, 201 Created).</li>
+        <li><b>3xx:</b> Redirect (301 Moved Permanently, 302 Found).</li>
+        <li><b>4xx:</b> Client error (400 Bad request, 401 Unauthorized, 404 Not found).</li>
+        <li><b>5xx:</b> Server error (500 Internal error, 503 Unavailable).</li>
+      </ul>
+    </section>
+
+    <!-- Security -->
+    <section id="security" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span><h2>Web Security</h2></div>
+      <ul>
+        <li><b>HTTPS/TLS:</b> encrypts traffic to stop eavesdropping.</li>
+        <li><b>Authentication:</b> verifying identity (password, OTP, OAuth).</li>
+        <li><b>Authorization:</b> what each user is allowed to do (roles).</li>
+        <li><b>Common threats:</b> XSS, SQL Injection, CSRF, Session hijacking.</li>
+        <li><b>Key defenses:</b> input validation, escaping, hashing passwords, CSP, rate limiting.</li>
+      </ul>
+    </section>
+
+    <!-- Extra -->
+    <section id="extra" class="glass-card topic-item">
+      <div class="section-title"><span class="dot"></span><h2>Extra Web Engineering Topics</h2></div>
+      <ul>
+        <li><b>REST & API Design:</b> resources + CRUD mapped to HTTP methods.</li>
+        <li><b>MVC Pattern:</b> separates Model, View, Controller for maintainable code.</li>
+        <li><b>DNS & Hosting:</b> domain → IP resolution; shared/VPS/cloud hosting.</li>
+        <li><b>Caching & CDN:</b> speeds up delivery and reduces server load.</li>
+        <li><b>Deployment & CI/CD:</b> automatic build–test–deploy pipeline.</li>
+        <li><b>Testing:</b> unit → integration → end-to-end (Cypress/Selenium).</li>
+        <li><b>Accessibility & SEO:</b> inclusive UI + search visibility.</li>
+        <li><b>Version Control (Git):</b> collaboration using branches & PRs.</li>
+      </ul>
+    </section>
+
+    <!-- Conclusion -->
+    <section id="qa" class="glass-card">
+      <div class="section-title"><span class="dot"></span><h2>Conclusion / Q&A</h2></div>
+      <p class="mb-0">Thank you! Any questions?</p>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // Progress bar
+  const bar = document.getElementById("bar");
+  function updateBar(){
+    const scrollTop = window.scrollY;
+    const docHeight = document.body.scrollHeight - window.innerHeight;
+    bar.style.width = (docHeight > 0 ? (scrollTop/docHeight)*100 : 0) + "%";
+  }
+  window.addEventListener("scroll", updateBar);
+  updateBar();
+
+  // Sidebar search
+  const search = document.getElementById("search");
+  const topicItems = document.querySelectorAll(".topic-item");
+  const navLinks = document.querySelectorAll("#sideNav .nav-link");
+  search.addEventListener("input", () => {
+    const q = search.value.toLowerCase().trim();
+    topicItems.forEach(item=>{
+      item.style.display = item.innerText.toLowerCase().includes(q) ? "" : "none";
+    });
+    navLinks.forEach(link=>{
+      link.style.display = link.innerText.toLowerCase().includes(q) ? "" : "block";
+    });
+  });
+
+  // Avatar fallback: if no image, show initials
+  document.querySelectorAll(".avatar").forEach(av=>{
+    const name = av.dataset.name || "User";
+    const imgPath = av.dataset.img || "";
+    if(imgPath.trim()){
+      const img = document.createElement("img");
+      img.src = imgPath;
+      img.alt = name;
+      av.appendChild(img);
+    } else {
+      const initials = name.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+      av.textContent = initials;
+    }
+  });
+</script>
+
+</body>
+</html>
